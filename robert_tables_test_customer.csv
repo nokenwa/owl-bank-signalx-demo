@@ -1,0 +1,2 @@
+phone,whatsapp,email,firstName,lastName,street,city,state,postalCode,country,customerSegment,relationshipManager,membershipJoinDate,netWorthTier,preferredLanguage
++1234567890,whatsapp:+1234567890,robert.tables@example.com,Robert,Tables,123 Main Street,London,England,EC1A 1BB,United Kingdom,High-Net-Worth Premier,Charles Montgomery,2014-03-15,Ultra Tier 1,English (UK)

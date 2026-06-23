@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Owl Bank" />
+    <meta name="theme-color" content="#C0132C" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Owl Bank</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --red: #c0132c;
+        --red-dark: #8b0d1f;
+        --red-light: #e8183a;
+        --surface: #0f0f0f;
+        --surface2: #1a1a1a;
+        --surface3: #242424;
+        --surface4: #2e2e2e;
+        --text: #ffffff;
+        --text2: rgba(255, 255, 255, 0.65);
+        --text3: rgba(255, 255, 255, 0.35);
+        --border: rgba(255, 255, 255, 0.08);
+        --safe-top: env(safe-area-inset-top, 44px);
+        --safe-bottom: env(safe-area-inset-bottom, 34px);
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        background: var(--surface);
+        color: var(--text);
+        font-family:
+          -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* ─── App Shell ─── */
+      #app {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+      }
+
+      /* ─── Status Bar ─── */
+      .status-bar {
+        height: calc(var(--safe-top) + 0px);
+        background: var(--surface);
+        flex-shrink: 0;
+        position: relative;
+        z-index: 50;
+      }
+
+      /* ─── Screens ─── */
+      .screen {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .screen.active {
+        display: flex;
+      }
+
+      /* ─── Nav Bar ─── */
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .nav-bar .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav-bar .logo svg {
+        width: 32px;
+        height: 32px;
+      }
+      .nav-bar .logo-text {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+      .nav-bar .logo-text span {
+        color: var(--red);
+      }
+      .nav-icon-btn {
+        background: var(--surface3);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text);
+        cursor: pointer;
+        position: relative;
+      }
+      .badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 10px;
+        height: 10px;
+        background: var(--red);
+        border-radius: 50%;
+        border: 2px solid var(--surface);
+      }
+
+      /* ─── Dashboard ─── */
+      #screen-dashboard .scroll-area {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 20px 40px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .balance-card {
+        background: linear-gradient(
+          135deg,
+          var(--red-dark) 0%,
+          var(--red) 60%,
+          var(--red-light) 100%
+        );
+        border-radius: 24px;
+        padding: 28px 24px;
+        margin: 20px 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .balance-card::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 180px;
+        height: 180px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 50%;
+      }
+      .balance-card::after {
+        content: "";
+        position: absolute;
+        bottom: -60px;
+        left: -20px;
+        width: 220px;
+        height: 220px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 50%;
+      }
+      .balance-label {
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 8px;
+      }
+      .balance-amount {
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: -2px;
+        color: #fff;
+        line-height: 1;
+      }
+      .balance-amount sup {
+        font-size: 22px;
+        vertical-align: top;
+        margin-top: 6px;
+        font-weight: 400;
+      }
+      .balance-sub {
+        margin-top: 4px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .card-chip {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        width: 40px;
+        height: 30px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 6px;
+        backdrop-filter: blur(4px);
+      }
+      .card-last4 {
+        position: absolute;
+        bottom: 24px;
+        right: 24px;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.65);
+      }
+
+      .quick-actions {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .quick-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .quick-btn:active {
+        background: var(--surface3);
+      }
+      .quick-btn .icon {
+        width: 44px;
+        height: 44px;
+        background: var(--surface3);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .quick-btn .label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text2);
+      }
+
+      .section-title {
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+
+      .transactions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .tx-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .tx-item:last-child {
+        border-bottom: none;
+      }
+      .tx-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: var(--surface3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .tx-icon.pending {
+        background: rgba(192, 19, 44, 0.15);
+      }
+      .tx-details {
+        flex: 1;
+      }
+      .tx-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .tx-date {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .tx-amount {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .tx-amount.negative {
+        color: var(--text2);
+      }
+      .tx-amount.pending-amount {
+        color: var(--red);
+      }
+      .tx-badge {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--red);
+        background: rgba(192, 19, 44, 0.15);
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-top: 3px;
+        display: inline-block;
+      }
+
+      .support-btn {
+        width: 100%;
+        margin-top: 24px;
+        padding: 18px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        color: var(--text);
+        transition: background 0.15s;
+      }
+      .support-btn:active {
+        background: var(--surface3);
+      }
+      .support-btn .s-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--red-dark), var(--red));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+      }
+      .support-btn .s-text {
+        flex: 1;
+        text-align: left;
+      }
+      .support-btn .s-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .support-btn .s-sub {
+        font-size: 12px;
+        color: var(--text2);
+        margin-top: 2px;
+      }
+      .support-btn .s-arrow {
+        color: var(--text3);
+        font-size: 18px;
+      }
+
+      /* ─── iOS Notification Banner ─── */
+      #notification-banner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 999;
+        padding: calc(var(--safe-top) + 8px) 14px 0;
+        transform: translateY(-120%);
+        transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+      }
+      #notification-banner.show {
+        transform: translateY(0);
+        pointer-events: all;
+      }
+      .notif-card {
+        background: rgba(30, 30, 30, 0.92);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border-radius: 20px;
+        padding: 14px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .notif-app-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--red-dark), var(--red));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+      }
+      .notif-content {
+        flex: 1;
+      }
+      .notif-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3px;
+      }
+      .notif-app-name {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text2);
+      }
+      .notif-time {
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .notif-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .notif-body {
+        font-size: 13px;
+        color: var(--text2);
+        line-height: 1.4;
+        margin-top: 2px;
+      }
+
+      /* ─── Chat Screen ─── */
+      #screen-chat .chat-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .chat-back {
+        color: var(--red);
+        font-size: 16px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+      }
+      .chat-agent-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--red-dark), var(--red));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .chat-agent-info .name {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .chat-agent-info .status {
+        font-size: 11px;
+        color: #4cd964;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .chat-agent-info .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: #4cd964;
+        border-radius: 50%;
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .system-msg {
+        text-align: center;
+        font-size: 11px;
+        color: var(--text3);
+        padding: 6px 12px;
+        background: var(--surface3);
+        border-radius: 8px;
+        align-self: center;
+      }
+
+      .msg {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .msg.user {
+        flex-direction: row-reverse;
+      }
+      .msg-bubble {
+        max-width: 75%;
+        padding: 12px 16px;
+        border-radius: 20px;
+        font-size: 15px;
+        line-height: 1.45;
+        animation: bubbleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .msg.user .msg-bubble {
+        background: var(--red);
+        color: #fff;
+        border-bottom-right-radius: 6px;
+      }
+      .msg.bot .msg-bubble {
+        background: var(--surface3);
+        color: var(--text);
+        border-bottom-left-radius: 6px;
+      }
+      .msg-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--red-dark), var(--red));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      @keyframes bubbleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.85) translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* Typing indicator */
+      .typing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 14px 16px;
+        background: var(--surface3);
+        border-radius: 20px;
+        border-bottom-left-radius: 6px;
+        width: 64px;
+        animation: bubbleIn 0.3s both;
+      }
+      .typing-indicator span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--text3);
+        animation: typingDot 1.2s ease-in-out infinite;
+      }
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes typingDot {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.4;
+        }
+        30% {
+          transform: translateY(-5px);
+          opacity: 1;
+        }
+      }
+
+      .chat-input-bar {
+        padding: 12px 16px calc(12px + var(--safe-bottom));
+        background: var(--surface2);
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .chat-input {
+        flex: 1;
+        background: var(--surface3);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 11px 16px;
+        font-size: 15px;
+        color: var(--text);
+        outline: none;
+      }
+      .chat-send-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--red);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      /* ─── Timeout Overlay ─── */
+      #timeout-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s;
+      }
+      #timeout-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .timeout-icon {
+        font-size: 64px;
+        animation: shakeIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      @keyframes shakeIn {
+        0% {
+          transform: scale(0);
+        }
+        60% {
+          transform: scale(1.2) rotate(-5deg);
+        }
+        80% {
+          transform: scale(0.95) rotate(3deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+      }
+      .timeout-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+      }
+      .timeout-sub {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.6);
+        text-align: center;
+      }
+
+      /* Hidden helper */
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Status Bar -->
+      <div class="status-bar"></div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- SCREEN: DASHBOARD                          -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div id="screen-dashboard" class="screen active">
+        <div class="nav-bar">
+          <div class="logo">
+            <!-- Owl SVG Logo -->
+            <svg
+              viewBox="0 0 40 40"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle cx="20" cy="20" r="20" fill="#C0132C" />
+              <ellipse
+                cx="20"
+                cy="22"
+                rx="9"
+                ry="10"
+                fill="white"
+                opacity="0.15"
+              />
+              <!-- Body -->
+              <ellipse
+                cx="20"
+                cy="23"
+                rx="8"
+                ry="9"
+                fill="white"
+                opacity="0.9"
+              />
+              <!-- Head -->
+              <circle cx="20" cy="14" r="7" fill="white" opacity="0.9" />
+              <!-- Ears -->
+              <polygon points="14,8 16,13 12,13" fill="white" opacity="0.9" />
+              <polygon points="26,8 28,13 24,13" fill="white" opacity="0.9" />
+              <!-- Left eye -->
+              <circle cx="17" cy="14" r="3" fill="#C0132C" />
+              <circle cx="17" cy="14" r="1.5" fill="#111" />
+              <circle cx="17.7" cy="13.3" r="0.6" fill="white" />
+              <!-- Right eye -->
+              <circle cx="23" cy="14" r="3" fill="#C0132C" />
+              <circle cx="23" cy="14" r="1.5" fill="#111" />
+              <circle cx="23.7" cy="13.3" r="0.6" fill="white" />
+              <!-- Beak -->
+              <polygon
+                points="20,16.5 18.5,18.5 21.5,18.5"
+                fill="#C0132C"
+                opacity="0.8"
+              />
+              <!-- Wing lines -->
+              <path
+                d="M12 22 Q8 26 12 30"
+                stroke="#C0132C"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                opacity="0.4"
+              />
+              <path
+                d="M28 22 Q32 26 28 30"
+                stroke="#C0132C"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                opacity="0.4"
+              />
+            </svg>
+            <span class="logo-text">Owl<span>Bank</span></span>
+          </div>
+          <button class="nav-icon-btn" id="bell-btn">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="badge" id="notif-badge"></span>
+          </button>
+        </div>
+
+        <div class="scroll-area">
+          <!-- Balance Card -->
+          <div class="balance-card">
+            <div class="balance-label">Current Balance</div>
+            <div class="balance-amount">
+              <sup>$</sup>12,480<span style="font-size: 26px; font-weight: 400"
+                >.55</span
+              >
+            </div>
+            <div class="balance-sub">Robert Tables • Checking ···· 4291</div>
+            <div class="card-chip"></div>
+            <div class="card-last4">4291</div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <div class="quick-btn">
+              <div class="icon">↑</div>
+              <span class="label">Send</span>
+            </div>
+            <div class="quick-btn">
+              <div class="icon">↓</div>
+              <span class="label">Receive</span>
+            </div>
+            <div class="quick-btn">
+              <div class="icon">⇄</div>
+              <span class="label">Transfer</span>
+            </div>
+            <div class="quick-btn">
+              <div class="icon">···</div>
+              <span class="label">More</span>
+            </div>
+          </div>
+
+          <!-- Transactions -->
+          <div class="section-title">Recent Activity</div>
+          <div class="transactions-list">
+            <div class="tx-item">
+              <div class="tx-icon pending">⚠️</div>
+              <div class="tx-details">
+                <div class="tx-name">Wire Transfer — ACCT *8943</div>
+                <div class="tx-date">Today, 3:47 PM</div>
+                <div class="tx-badge">PENDING</div>
+              </div>
+              <div class="tx-amount pending-amount">−$2,500.00</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-icon">🛒</div>
+              <div class="tx-details">
+                <div class="tx-name">Whole Foods Market</div>
+                <div class="tx-date">Today, 11:22 AM</div>
+              </div>
+              <div class="tx-amount negative">−$47.83</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-icon">☕</div>
+              <div class="tx-details">
+                <div class="tx-name">Blue Bottle Coffee</div>
+                <div class="tx-date">Yesterday, 8:05 AM</div>
+              </div>
+              <div class="tx-amount negative">−$6.50</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-icon">💸</div>
+              <div class="tx-details">
+                <div class="tx-name">Direct Deposit</div>
+                <div class="tx-date">Jun 7, 12:00 AM</div>
+              </div>
+              <div class="tx-amount" style="color: #4cd964">+$3,200.00</div>
+            </div>
+          </div>
+
+          <!-- Live Chat Button -->
+          <button class="support-btn" id="open-chat-btn">
+            <div class="s-icon">💬</div>
+            <div class="s-text">
+              <div class="s-title">Live Chat</div>
+              <div class="s-sub">Avg. response time: 2 min</div>
+            </div>
+            <div class="s-arrow">›</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- SCREEN: CHAT                               -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div id="screen-chat" class="screen" style="position: relative">
+        <div class="chat-header">
+          <button class="chat-back" id="chat-back-btn">‹ Back</button>
+          <div class="chat-agent-avatar">🦉</div>
+          <div class="chat-agent-info">
+            <div class="name">Owl Support</div>
+            <div class="status">Online</div>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <div class="system-msg">Chat started · Jun 8, 3:49 PM</div>
+
+          <!-- Bot greeting — always visible -->
+          <div class="msg bot">
+            <div class="msg-avatar">🦉</div>
+            <div class="msg-bubble">
+              Hi Robert! I'm your Owl Bank virtual assistant. How can I help you
+              today?
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <input
+            class="chat-input"
+            type="text"
+            placeholder="Message..."
+            readonly
+          />
+          <button class="chat-send-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 12L22 2L12 22L10 14L2 12Z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Timeout overlay sits inside chat screen -->
+        <div id="timeout-overlay">
+          <div class="timeout-icon">❗</div>
+          <div class="timeout-title">Session Timed Out</div>
+          <div class="timeout-sub">Disconnected · Please try again</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS-style Notification Banner -->
+    <div id="notification-banner">
+      <div class="notif-card">
+        <div class="notif-app-icon">🦉</div>
+        <div class="notif-content">
+          <div class="notif-header">
+            <span class="notif-app-name">Owl Bank</span>
+            <span class="notif-time">now</span>
+          </div>
+          <div class="notif-title">🦉 Owl Bank Alert</div>
+          <div class="notif-body">
+            Urgent: A pending wire transfer of $2,500.00 to ACCT *8943 is
+            currently processing.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ─── State Machine ──────────────────────────────── */
+
+      const STATES = [
+        "dashboard", // 0 — home screen, idle
+        "notification", // 1 — iOS banner slides in
+        "notification-out", // 2 — banner dismisses, user sees dashboard
+        "chat-open", // 3 — chat screen opens
+        "chat-sarah", // 4 — Robert's message appears
+        "chat-typing", // 5 — typing indicator
+        "chat-bot", // 6 — bot reply appears
+        "chat-timeout", // 7 — ❗ overlay appears
+      ];
+
+      let currentState = 0;
+      let transitioning = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function advance() {
+        if (transitioning) return;
+        transitioning = true;
+        currentState++;
+        if (currentState >= STATES.length) {
+          transitioning = false;
+          return;
+        }
+        applyState(STATES[currentState]);
+        setTimeout(() => {
+          transitioning = false;
+        }, 600);
+      }
+
+      function applyState(state) {
+        switch (state) {
+          case "notification":
+            // Show the badge and banner
+            $("notif-badge").style.display = "block";
+            const banner = $("notification-banner");
+            banner.classList.add("show");
+            break;
+
+          case "notification-out":
+            $("notification-banner").classList.remove("show");
+            break;
+
+          case "chat-open":
+            showScreen("screen-chat");
+            break;
+
+          case "chat-sarah":
+            appendUserMessage(
+              "Help, someone is stealing $2500 from my account!",
+            );
+            break;
+
+          case "chat-typing":
+            appendTypingIndicator();
+            // Auto-advance after typing animation
+            setTimeout(() => {
+              if (currentState === STATES.indexOf("chat-typing")) {
+                currentState++;
+                applyState(STATES[currentState]);
+                transitioning = false;
+              }
+            }, 2000);
+            transitioning = true; // hold manual taps during typing
+            break;
+
+          case "chat-bot":
+            removeTypingIndicator();
+            appendBotMessage(
+              "I can help secure your mobile login, but for security reasons, I cannot modify or cancel pending wire transfers.",
+            );
+            break;
+
+          case "chat-timeout":
+            setTimeout(() => {
+              $("timeout-overlay").classList.add("show");
+            }, 300);
+            break;
+        }
+      }
+
+      /* ─── Screen management ─── */
+      function showScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        $(id).classList.add("active");
+      }
+
+      /* ─── Chat helpers ─── */
+      function appendUserMessage(text) {
+        const messages = $("chat-messages");
+        const el = document.createElement("div");
+        el.className = "msg user";
+        el.innerHTML = `<div class="msg-bubble">${text}</div>`;
+        messages.appendChild(el);
+        scrollChat();
+      }
+
+      function appendBotMessage(text) {
+        const messages = $("chat-messages");
+        const el = document.createElement("div");
+        el.className = "msg bot";
+        el.innerHTML = `<div class="msg-avatar">🦉</div><div class="msg-bubble">${text}</div>`;
+        messages.appendChild(el);
+        scrollChat();
+      }
+
+      function appendTypingIndicator() {
+        const messages = $("chat-messages");
+        const el = document.createElement("div");
+        el.className = "msg bot";
+        el.id = "typing-indicator-wrapper";
+        el.innerHTML = `
+      <div class="msg-avatar">🦉</div>
+      <div class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>`;
+        messages.appendChild(el);
+        scrollChat();
+      }
+
+      function removeTypingIndicator() {
+        const el = $("typing-indicator-wrapper");
+        if (el) el.remove();
+      }
+
+      function scrollChat() {
+        const m = $("chat-messages");
+        setTimeout(() => {
+          m.scrollTop = m.scrollHeight;
+        }, 50);
+      }
+
+      /* ─── Global tap handler ─── */
+      document.addEventListener("click", (e) => {
+        // Don't intercept back button on chat
+        if (e.target.id === "chat-back-btn") return;
+
+        // After final demo state, next tap moves to approval page
+        if (currentState === STATES.length - 1) {
+          window.location.href = "/approval.html";
+          return;
+        }
+
+        // If notification is showing, count as dismiss tap
+        if (currentState === STATES.indexOf("notification")) {
+          advance();
+          return;
+        }
+
+        // If on dashboard and chat button tapped OR anywhere tapped after notification dismissed
+        if (currentState === STATES.indexOf("notification-out")) {
+          advance();
+          return;
+        }
+
+        advance();
+      });
+
+      // Back button
+      $("chat-back-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        showScreen("screen-dashboard");
+        currentState = STATES.indexOf("notification-out");
+      });
+
+      // Open chat button shortcut on dashboard
+      $("open-chat-btn").addEventListener("click", (e) => {
+        if (currentState >= STATES.indexOf("notification-out")) {
+          e.stopPropagation();
+          currentState = STATES.indexOf("chat-open") - 1;
+          advance();
+        }
+      });
+
+      /* ─── Init ─── */
+    </script>
+  </body>
+</html>

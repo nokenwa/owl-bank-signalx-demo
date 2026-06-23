@@ -1,0 +1,17 @@
+{
+  "name": "Owl Bank",
+  "short_name": "Owl Bank",
+  "description": "Owl Bank — Mobile Banking",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0F0F",
+  "theme_color": "#C0132C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='96' fill='%23C0132C'/><text y='.9em' font-size='140' x='50%' text-anchor='middle'>🦉</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
